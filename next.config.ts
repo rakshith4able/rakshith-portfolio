@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Builds plain files into ./out, which Cloudflare serves. No server needed.
+  output: "export",
+  images: { unoptimized: true },
 };
 
 export default nextConfig;

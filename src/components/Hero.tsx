@@ -1,86 +1,81 @@
-import Image from "next/image";
+"use client";
 
-import { FaLocationArrow } from "react-icons/fa6";
-import MagicButton from "./MagicButton";
-import { Spotlight } from "./ui/Spotlight";
-import { TextGenerateEffect } from "./ui/TextGenerateEffect";
-import { TypewriterEffectLoop } from "./ui/TypewriterEffectLoop";
-import IconButton from "./ui/IconButton";
-import { portfolioContent } from "@/data";
+import { useRef } from "react";
+import { profile } from "@/data";
+import { gsap, MOTION_OK, useGSAP } from "@/lib/motion";
+import { useCue } from "@/lib/stage";
 
-const Hero = () => {
-  const { name, description, titles, socialLinks } = portfolioContent;
+export default function Hero() {
+  const copy = useRef<HTMLDivElement>(null);
+  const root = useCue<HTMLElement>("gateway", "hero");
+
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add(MOTION_OK, () => {
+        gsap.to(copy.current, {
+          autoAlpha: 0,
+          y: -80,
+          ease: "power1.in",
+          scrollTrigger: {
+            trigger: root.current,
+            start: "top top",
+            end: "75% top",
+            scrub: 0.6,
+          },
+        });
+      });
+    },
+    { scope: root },
+  );
+
   return (
-    <div className="h-screen">
+    <section
+      ref={root}
+      id="top"
+      data-window
+      className="relative h-svh min-h-[620px] overflow-hidden text-white"
+    >
       <div
-        className="h-screen w-full dark:bg-black-100 bg-white dark:bg-grid-white/[0.03] bg-grid-black-100/[0.2]
-       absolute top-0 left-0 flex items-center justify-center"
+        ref={copy}
+        className="gutter flex h-full flex-col justify-start pt-24 md:justify-center md:pt-14"
       >
         <div>
-          <Spotlight
-            className="-top-40 -left-10 md:-left-32 md:-top-20 h-screen"
-            fill="white"
-          />
-          <Spotlight
-            className="h-[80vh] w-[50vw] top-10 left-full"
-            fill="purple"
-          />
-          <Spotlight className="left-80 top-28 h-[80vh] w-[50vw]" fill="blue" />
-        </div>
-
-        <div
-          className="absolute pointer-events-none inset-0 flex items-center justify-center dark:bg-black-100
-         bg-white [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]"
-        />
-      </div>
-
-      <div className="h-full flex justify-center relative z-10">
-        <div className="max-w-[90vw] md:max-w-2xl lg:max-w-[60vw] flex flex-col items-center justify-center">
-          <Image
-            src="/me.png"
-            className="object-cover my-10 rounded-full"
-            width={100}
-            height={100}
-            alt="My Picture"
-          />
-          <p className="uppercase tracking-widest text-md text-center text-blue-100 max-w-80">
-            Hello, I&apos;m
+          <p className="fade-in text-xl font-medium md:text-[1.7rem]">
+            {profile.greeting}
           </p>
-
-          <TextGenerateEffect
-            words={name}
-            className="text-center text-[40px] md:text-5xl lg:text-6xl"
-          />
-
-          <TypewriterEffectLoop
-            className="mb-5 text-center font-semibold text-xl sm:text-lg lg:text-4xl"
-            words={[...titles]}
-          />
-
-          <p className="text-center md:tracking-wider mb-4 text-sm md:text-lg lg:text-2xl">
-            {description}
-          </p>
-
-          <div className="flex space-x-5 md:m-0 my-5 ">
-            {socialLinks.map((socialLink) => (
-              <a href={socialLink.link} target="_blank" key={socialLink.name}>
-                <IconButton
-                  icon={<socialLink.icon size={socialLink.iconSize} />}
-                />
-              </a>
+          <h1 className="display mt-3 max-w-[12ch] text-[clamp(2.75rem,6.3vw,6.1rem)] md:mt-5">
+            {profile.headline.split(" ").map((word, index) => (
+              <span key={index}>
+                <span className="rise">
+                  <span style={{ "--i": index } as React.CSSProperties}>
+                    {word}
+                  </span>
+                </span>{" "}
+              </span>
             ))}
+          </h1>
+          <div className="fade-in">
+            <p className="mt-5 max-w-[46ch] text-[17px] text-white/85 md:mt-8 md:text-xl md:leading-normal">
+              {profile.intro}
+            </p>
+            <div className="mt-6 flex w-fit flex-wrap gap-3 md:mt-9">
+              <a
+                href="#work"
+                className="action bg-white text-ink hover:bg-[#c9d4ff]"
+              >
+                See my work
+              </a>
+              <a
+                href="#contact"
+                className="action bg-white/12 hover:bg-white/22"
+              >
+                Get in touch
+              </a>
+            </div>
           </div>
-
-          <a href="#about">
-            <MagicButton
-              title="Show my work"
-              icon={<FaLocationArrow />}
-              position="right"
-            />
-          </a>
         </div>
       </div>
-    </div>
+    </section>
   );
-};
-export default Hero;
+}

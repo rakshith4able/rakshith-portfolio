@@ -1,9 +1,347 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-@layer base {
-  body {
-    @apply bg-black-100;
+/* Work.tsx uses the same queries. `pinned` has room to hold the work section
+   beside the strands; `pocket` holds it below them, on phones and tablets. */
+@custom-variant pinned {
+  @media (min-width: 1024px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
+@custom-variant pocket {
+  @media (max-width: 1023px) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
+
+@theme {
+  --color-blue: #2850ea;
+  --color-blue-deep: #0c2796;
+  --color-ink: #0c1230;
+  --color-orange: #ff7430;
+
+  /* These change with the theme. Dark is the default.
+     Orange always means trouble: a failed check, an attack, a missing patch. */
+  --color-ground: #060918;
+  --color-text: #eef1ff;
+  --color-soft: #a8b3dc;
+  --color-line: #1f2a58;
+  --color-panel: #0c1230;
+  --color-field: #131b40;
+  --color-solid: #ffffff;
+  --color-on-solid: #0c1230;
+  --color-link: #9db1ff;
+  --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, Consolas, monospace;
+  --ease-out-strong: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-ground);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-blue: #1238cc;
+  --color-ground: #ffffff;
+  --color-text: #0c1230;
+  --color-soft: #4b5479;
+  --color-line: #d9deee;
+  --color-panel: #0c1230;
+  --color-field: #eef1fa;
+  --color-solid: #0c1230;
+  --color-on-solid: #ffffff;
+  --color-link: #1238cc;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+}
+
+body {
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--color-orange);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-orange);
+  outline-offset: 3px;
+}
+
+button {
+  cursor: pointer;
+}
+
+@utility gutter {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1320px;
+  padding-inline: clamp(20px, 5vw, 64px);
+}
+
+/* Light and wide, to match the fine strands. */
+@utility display {
+  font-weight: 430;
+  font-stretch: 110%;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+@utility action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 3rem;
+  padding-inline: 1.4rem;
+  border-radius: 10px;
+  font-weight: 600;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    scale 0.25s;
+  &:active {
+    scale: 0.97;
+  }
+}
+
+/* A pool of light behind the strands, falling away into the dark. */
+@property --glow-y {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+.stage-ground {
+  --glow: #1c40c9;
+  --halo: #0f2174;
+  --edge: #060918;
+  --glow-size: 52% 74%;
+  --glow-x: 76%;
+  background:
+    radial-gradient(
+      var(--glow-size) at var(--glow-x) var(--glow-y),
+      var(--glow) 0%,
+      var(--halo) 38%,
+      transparent 100%
+    ),
+    var(--edge);
+}
+[data-theme="light"] .stage-ground {
+  --glow: #2a55f5;
+  --halo: #1c45dd;
+  --edge: #1238cc;
+}
+@media (max-width: 767px) {
+  .stage-ground {
+    --glow-size: 110% 48%;
+    --glow-x: 50%;
+    --glow-y: 70%;
+    transition: --glow-y 1.4s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  .stage-ground:not([data-place="hero"]) {
+    --glow-y: 28%;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .stage-ground[data-place="work"] {
+    --glow-size: 110% 48%;
+    --glow-x: 50%;
+    --glow-y: 28%;
+  }
+}
+
+/* Areas where the strands can be dragged. Text inside keeps its own cursor. */
+[data-window] {
+  touch-action: pan-y;
+}
+@media (hover: hover) {
+  [data-window] {
+    cursor: grab;
+  }
+  [data-window] :is([data-solid], h1, h2, h3, p) {
+    cursor: auto;
+  }
+}
+.dragging,
+.dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+/* Over the stage the bar has no edge, only enough shade to stay readable. */
+@utility nav-clear {
+  background-image: linear-gradient(
+    color-mix(in srgb, #060918 80%, transparent),
+    transparent
+  );
+  [data-theme="light"] & {
+    background-image: linear-gradient(#1238cc, rgb(18 56 204 / 0));
+  }
+}
+
+/* Pinned work: one screen per job, then one step of scrolling per duty.
+   On phones the introduction comes first and takes a step too. */
+.job {
+  --step: 44svh;
+  --lead: 0;
+  @variant pocket {
+    --step: 40svh;
+    --lead: 1;
+  }
+}
+.job:has(> .job-panel) {
+  @variant pinned {
+    height: calc(100svh + var(--step) * var(--count));
+  }
+  @variant pocket {
+    height: calc(100svh + var(--step) * (var(--count) + 1));
+  }
+}
+.job-panel {
+  position: relative;
+  padding-block: 3.5rem;
+  @media (min-width: 1024px) {
+    padding-block: 7rem;
+  }
+  @media (max-width: 1023px) {
+    background: #060918;
+  }
+  @variant pinned {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+  }
+  @variant pocket {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    background: none;
+  }
+}
+.job-caption {
+  @variant pinned {
+    display: block;
+    right: 0;
+    bottom: 2.25rem;
+    width: 46%;
+    text-align: center;
+  }
+  @variant pocket {
+    inset-inline: 0;
+    bottom: 1.5rem;
+    font-size: 15px;
+    @media (min-height: 640px) {
+      display: block;
+    }
+  }
+}
+
+/* On phones the duties take turns in the same spot. */
+.slide {
+  @variant pocket {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    opacity: 0;
+    translate: 0 28px;
+    pointer-events: none;
+    transition:
+      opacity 0.18s,
+      translate 0.18s;
+    &[data-slide="past"] {
+      translate: 0 -28px;
+    }
+    &[data-slide="active"] {
+      opacity: 1;
+      translate: 0 0;
+      pointer-events: auto;
+      transition:
+        opacity 0.5s 0.16s,
+        translate 0.8s 0.16s var(--ease-out-strong);
+    }
+  }
+}
+
+/* Hero headline: each word rises into place. CSS, so it starts with first paint. */
+.rise {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  vertical-align: top;
+}
+.rise > span {
+  display: inline-block;
+  animation: rise 1.2s var(--ease-out-strong) both;
+  animation-delay: calc(var(--i) * 45ms + 100ms);
+}
+.fade-in {
+  animation: fade 0.9s ease-out 0.65s both;
+}
+@keyframes rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* The ring in the nav mark redraws on hover. */
+.mark-ring {
+  stroke-dasharray: 1;
+}
+.group:hover .mark-ring {
+  animation: draw 0.9s var(--ease-out-strong);
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* A request in the gateway demo: a point of light with a tail. */
+.request {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 3px;
+  height: 58px;
+  margin: -58px 0 0 -1.5px;
+  border-radius: 99px;
+  background: linear-gradient(transparent, currentColor);
+  color: var(--color-text);
+  filter: drop-shadow(0 0 10px var(--color-blue));
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

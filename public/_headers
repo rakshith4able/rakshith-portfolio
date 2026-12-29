@@ -1,0 +1,8 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# File names here change whenever the content does.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

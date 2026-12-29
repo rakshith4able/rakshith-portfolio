@@ -1,42 +1,58 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo, JetBrains_Mono } from "next/font/google";
+import SmoothScroll from "@/components/SmoothScroll";
+import { profile } from "@/data";
 import "./globals.css";
-import { ThemeProvider } from "./provider";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin"],
+  axes: ["wdth"],
+});
+
+const mono = JetBrains_Mono({
+  variable: "--font-mono-face",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch{}`;
+
+const title = `${profile.name}, ${profile.role}`;
+
+const shareImage = { url: "/og.png", width: 1200, height: 630, alt: title };
 
 export const metadata: Metadata = {
-  title: "Rakshith's Portfolio",
-  description:
-    "Welcome to my portfolio! I am Rakshith, a passionate software developer and cybersecurity enthusiast with a focus on application security. Explore my projects, including web applications and machine learning  and learn more about my skills, experience, and journey in tech.",
+  metadataBase: new URL(profile.siteUrl),
+  alternates: { canonical: "/" },
+  title,
+  description: profile.intro,
+  openGraph: {
+    title,
+    description: profile.headline,
+    type: "website",
+    url: "/",
+    siteName: profile.name,
+    images: [shareImage],
+  },
+  twitter: { card: "summary_large_image", title, images: [shareImage] },
 };
+
+export const viewport: Viewport = { themeColor: "#060918" };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
+    <html
+      lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${archivo.variable} ${mono.variable}`}
+    >
+      <body className="antialiased">
+        {/* Runs before first paint, so a saved light theme never flashes dark. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
   );

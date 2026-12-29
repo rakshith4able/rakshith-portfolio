@@ -1,246 +1,282 @@
-import { FaGithub, FaLinkedin } from "react-icons/fa";
-import { iconButtonSizes } from "@/lib/consts";
+import type { Shape } from "@/lib/stage";
 
-export const portfolioContent = {
+/**
+ * All site copy lives here. Update this file when your profile changes;
+ * the components only decide how it looks.
+ */
+
+export const profile = {
   name: "Rakshith Raj",
+  role: "Platform and Software Engineer",
+  location: "Canada",
+  headline: "I keep platforms running, secure and automated.",
+  greeting: "Hello, I’m Raj.",
+  intro:
+    "An engineer in Canada, working across platform and DevOps, site reliability, cloud, API security and full‑stack development.",
   email: "rakshithraj.gp@gmail.com",
-  description:
-    " Blending software engineering skills with a cybersecurity mindset to build secure, innovative, and scalable solutions.",
-  titles: [
-    { text: "Software Engineer" },
-    { text: "Cybersecurity Enthusiast" },
-    { text: "Penetration Tester" },
-  ],
-  socialLinks: [
-    {
-      name: "Github",
-      link: "https://github.com/rakshith4able/",
-      icon: FaGithub,
-      iconSize: iconButtonSizes.md,
-    },
-    {
-      name: "LinkedIn",
-      link: "https://www.linkedin.com/in/rakshithrajgp/",
-      icon: FaLinkedin,
-      iconSize: iconButtonSizes.md,
-    },
-  ],
+  github: "https://github.com/rakshith4able",
+  linkedin: "https://www.linkedin.com/in/rakshithrajgp/",
+  siteUrl: "https://rakshithraj.com",
 };
 
 export const navItems = [
-  { name: "About", link: "#about" },
-  { name: "Projects", link: "#projects" },
-  { name: "Testimonials", link: "#testimonials" },
-  { name: "Contact", link: "#contact" },
+  { name: "Work", href: "#work" },
+  { name: "Gateway", href: "#gateway" },
+  { name: "Projects", href: "#projects" },
+  { name: "Tools", href: "#tools" },
+  { name: "Background", href: "#background" },
 ];
 
-export const gridItems = [
-  {
-    id: 1,
-    title: "I prioritize client collaboration, fostering open communication ",
-    description: "",
-    className: "lg:col-span-3 md:col-span-6 md:row-span-4 lg:min-h-[60vh]",
-    imgClassName: "w-full h-full",
-    titleClassName: "justify-end",
-    img: "/b1.svg",
-    spareImg: "",
-  },
-  {
-    id: 2,
-    title: "I'm very flexible with time zone communications",
-    description: "",
-    className: "lg:col-span-2 md:col-span-3 md:row-span-2",
-    imgClassName: "",
-    titleClassName: "justify-start",
-    img: "",
-    spareImg: "",
-  },
-  {
-    id: 3,
-    title: "My tech stack",
-    description: "I constantly try to improve",
-    className: "lg:col-span-2 md:col-span-3 md:row-span-2",
-    imgClassName: "",
-    titleClassName: "justify-center",
-    img: "",
-    spareImg: "",
-  },
-  {
-    id: 4,
-    title: "Tech enthusiast with a passion for development and security.",
-    description: "",
-    className: "lg:col-span-2 md:col-span-3 md:row-span-1",
-    imgClassName: "",
-    titleClassName: "justify-start",
-    img: "/grid.svg",
-    spareImg: "/b4.svg",
-  },
+export type Job = {
+  /** What the strands draw while the job is introduced on phones. */
+  shape: Shape;
+  company: string;
+  via?: string;
+  title: string;
+  period: string;
+  place: string;
+  summary: string;
+  /** `shape` is what the strands draw beside it, and `caption` explains it. */
+  duties: { title: string; body: string; shape: Shape; caption: string }[];
+};
 
+export const jobs: Job[] = [
   {
-    id: 5,
-    title: "Currently working on a Project using React Native with Expo",
-    description: "The Inside Scoop",
-    className: "md:col-span-3 md:row-span-2",
-    imgClassName: "absolute right-0 bottom-0 md:w-96 w-60",
-    titleClassName: "justify-center md:justify-start lg:justify-center",
-    img: "/b5.svg",
-    spareImg: "/grid.svg",
+    company: "BNP Paribas",
+    via: "via eXalt Fi",
+    title: "API Platform Engineer",
+    shape: "gateway",
+    period: "Sep 2025 to present",
+    place: "Canada",
+    summary:
+      "I’m on the global team that runs the bank’s API gateway platform, Apigee Edge Private Cloud, from development through production.",
+    duties: [
+      {
+        title: "Restore production when it breaks",
+        body: "I detect, diagnose and resolve incidents with Prometheus, Dynatrace, ELK and Linux command-line tools. Load tests and gateway logs show me where performance and security problems are.",
+        shape: "monitoring",
+        caption: "Rows of live signals. Orange is trouble.",
+      },
+      {
+        title: "Change a live platform with no interruption",
+        body: "I plan and carry out changes without taking the service down, including TLS between the load balancers and the gateway. Each one ships through ServiceNow in a regulated bank, alongside architects, firewall and cybersecurity teams.",
+        shape: "loop",
+        caption: "The DevOps loop: build, ship, run, repeat.",
+      },
+      {
+        title: "Patch and deploy servers through code",
+        body: "My Ansible playbooks, run through Ansible Tower, patch security vulnerabilities on 250+ servers across dev, staging and production. They also handle deployments and configuration on Red Hat Enterprise Linux.",
+        shape: "fleet",
+        caption: "Each tile is a server. Orange ones still need the patch.",
+      },
+      {
+        title: "Secure APIs from client to backend",
+        body: "I design and build API proxies with OAuth 2.0, JWT, quota and spike arrest policies, plus custom JavaScript and Python. TLS and mTLS protect traffic in both directions.",
+        shape: "gateway",
+        caption:
+          "Each strand is a request. The ring is the gateway that checks it.",
+      },
+      {
+        title: "Take repetitive work off the team",
+        body: "I build internal tools and dashboards in Node.js, Python and JavaScript.",
+        shape: "code",
+        caption: "Code that does the routine jobs.",
+      },
+      {
+        title: "Use AI to work efficiently",
+        body: "I use an AI coding assistant in my day-to-day engineering work to speed up development.",
+        shape: "network",
+        caption: "Signals passing through a neural network.",
+      },
+    ],
   },
   {
-    id: 6,
-    title: "Do you want to start a project together?",
-    description: "",
-    className: "lg:col-span-2 md:col-span-3 md:row-span-1",
-    imgClassName: "",
-    titleClassName: "justify-center md:max-w-full max-w-60 text-center",
-    img: "",
-    spareImg: "",
-  },
-];
-
-export const projects = [
-  {
-    id: 1,
-    title: "Rakshith's Portfolio",
-    des: "My Portfolio website built using Next.js",
-    img: "/p1.svg",
-    iconLists: ["/next.svg", "/tail.svg", "/ts.svg", "/fm.svg"],
-    link: "rakshithraj.dev",
-  },
-  {
-    id: 2,
-    title: "Yoom - Video Conferencing App",
-    des: "Simplify your video conferencing experience with Yoom. Seamlessly connect with colleagues and friends.",
-    img: "/p2.svg",
-    iconLists: ["/next.svg", "/tail.svg", "/ts.svg", "/stream.svg", "/c.svg"],
-    link: "/ui.yoom.com",
-  },
-  {
-    id: 3,
-    title: "AI Image SaaS - Canva Application",
-    des: "A REAL Software-as-a-Service app with AI features and a payments and credits system using the latest tech stack.",
-    img: "/p3.svg",
-    iconLists: ["/re.svg", "/tail.svg", "/ts.svg", "/three.svg", "/c.svg"],
-    link: "/ui.aiimg.com",
-  },
-  {
-    id: 4,
-    title: "Animated Apple Iphone 3D Website",
-    des: "Recreated the Apple iPhone 15 Pro website, combining GSAP animations and Three.js 3D effects..",
-    img: "/p4.svg",
-    iconLists: ["/next.svg", "/tail.svg", "/ts.svg", "/three.svg", "/gsap.svg"],
-    link: "/ui.apple.com",
+    company: "Cloudside Technologies",
+    title: "Software Engineer",
+    shape: "code",
+    period: "Dec 2021 to Nov 2022",
+    place: "India (remote)",
+    summary:
+      "I built and maintained enterprise web applications and the REST APIs behind them, in a microservices architecture. Searce has since acquired the company.",
+    duties: [
+      {
+        title: "Run services on Google Cloud",
+        body: "I containerized microservices on Google Kubernetes Engine with autoscaling, ingress routing and health checks, and wrote Terraform to provision the environments.",
+        shape: "cluster",
+        caption: "Seven nodes working as one cluster.",
+      },
+      {
+        title: "Ship across the whole stack",
+        body: "I built features in Angular, React and TypeScript, backed by REST APIs in Node.js, Python and Flask, and integrated third-party services.",
+        shape: "code",
+        caption: "Front end, back end and everything between.",
+      },
+      {
+        title: "Keep releases reliable",
+        body: "I wrote unit tests that kept releases reliable across several services, reviewed code, and resolved production issues on the front end and back end.",
+        shape: "loop",
+        caption: "Test, release, repeat.",
+      },
+    ],
   },
 ];
 
-export const testimonials = [
+export type Project = {
+  id: "kubernetes" | "pentest" | "ghidra" | "cipher";
+  title: string;
+  body: string;
+  stack: string[];
+};
+
+export const projects: Project[] = [
   {
-    quote:
-      "Collaborating with Adrian was an absolute pleasure. His professionalism, promptness, and dedication to delivering exceptional results were evident throughout our project. Adrian's enthusiasm for every facet of development truly stands out. If you're seeking to elevate your website and elevate your brand, Adrian is the ideal partner.",
-    name: "Michael Johnson",
-    title: "Director of AlphaStream Technologies",
+    id: "kubernetes",
+    title: "Kubernetes platform with GitOps",
+    body: "A kubeadm cluster on Rocky Linux virtual machines. Cilium handles networking, Argo CD deploys from Git, and Sealed Secrets keeps credentials safe in the repository.",
+    stack: ["Kubernetes", "Cilium", "Argo CD", "Sealed Secrets"],
   },
   {
-    quote:
-      "Collaborating with Adrian was an absolute pleasure. His professionalism, promptness, and dedication to delivering exceptional results were evident throughout our project. Adrian's enthusiasm for every facet of development truly stands out. If you're seeking to elevate your website and elevate your brand, Adrian is the ideal partner.",
-    name: "Michael Johnson",
-    title: "Director of AlphaStream Technologies",
+    id: "pentest",
+    title: "Automated web penetration testing agent",
+    body: "A Python agent that drives a real browser and runs attack tools against DVWA, a deliberately vulnerable test app.",
+    stack: ["Python", "Playwright", "sqlmap", "XSStrike"],
   },
   {
-    quote:
-      "Collaborating with Adrian was an absolute pleasure. His professionalism, promptness, and dedication to delivering exceptional results were evident throughout our project. Adrian's enthusiasm for every facet of development truly stands out. If you're seeking to elevate your website and elevate your brand, Adrian is the ideal partner.",
-    name: "Michael Johnson",
-    title: "Director of AlphaStream Technologies",
+    id: "ghidra",
+    title: "Ghidra extension for command injection",
+    body: "A team project that scans compiled programs for possible OS command injection.",
+    stack: ["Ghidra", "Reverse engineering"],
   },
   {
-    quote:
-      "Collaborating with Adrian was an absolute pleasure. His professionalism, promptness, and dedication to delivering exceptional results were evident throughout our project. Adrian's enthusiasm for every facet of development truly stands out. If you're seeking to elevate your website and elevate your brand, Adrian is the ideal partner.",
-    name: "Michael Johnson",
-    title: "Director of AlphaStream Technologies",
-  },
-  {
-    quote:
-      "Collaborating with Adrian was an absolute pleasure. His professionalism, promptness, and dedication to delivering exceptional results were evident throughout our project. Adrian's enthusiasm for every facet of development truly stands out. If you're seeking to elevate your website and elevate your brand, Adrian is the ideal partner.",
-    name: "Michael Johnson",
-    title: "Director of AlphaStream Technologies",
+    id: "cipher",
+    title: "Data Cipher",
+    body: "A web app that encrypts and decrypts files with AES-128 and a custom password.",
+    stack: ["PHP", "AES-128"],
   },
 ];
 
-export const companies = [
+export type Context = "bnp" | "cloudside" | "projects";
+
+export const contexts: { id: Context; label: string }[] = [
+  { id: "bnp", label: "BNP Paribas" },
+  { id: "cloudside", label: "Cloudside" },
+  { id: "projects", label: "Own projects" },
+];
+
+export const toolGroups: {
+  title: string;
+  tools: { name: string; used: Context[] }[];
+}[] = [
   {
-    id: 1,
-    name: "cloudinary",
-    img: "/cloud.svg",
-    nameImg: "/cloudName.svg",
+    title: "API platform and security",
+    tools: [
+      { name: "Apigee Edge Private Cloud", used: ["bnp"] },
+      { name: "Apigee X", used: ["cloudside"] },
+      { name: "OAuth 2.0", used: ["bnp"] },
+      { name: "JWT", used: ["bnp"] },
+      { name: "TLS and mTLS", used: ["bnp"] },
+      { name: "REST APIs", used: ["bnp", "cloudside"] },
+      { name: "sqlmap", used: ["projects"] },
+      { name: "XSStrike", used: ["projects"] },
+      { name: "Ghidra", used: ["projects"] },
+    ],
   },
   {
-    id: 2,
-    name: "appwrite",
-    img: "/app.svg",
-    nameImg: "/appName.svg",
+    title: "Automation and infrastructure",
+    tools: [
+      { name: "Ansible", used: ["bnp"] },
+      { name: "Ansible Tower", used: ["bnp"] },
+      { name: "RHEL", used: ["bnp"] },
+      { name: "Rocky Linux", used: ["projects"] },
+      { name: "Kubernetes", used: ["cloudside", "projects"] },
+      { name: "Docker", used: ["cloudside"] },
+      { name: "Google Cloud", used: ["cloudside"] },
+      { name: "Terraform", used: ["cloudside"] },
+      { name: "Argo CD", used: ["projects"] },
+      { name: "Cilium", used: ["projects"] },
+    ],
   },
   {
-    id: 3,
-    name: "HOSTINGER",
-    img: "/host.svg",
-    nameImg: "/hostName.svg",
+    title: "Monitoring and operations",
+    tools: [
+      { name: "Prometheus", used: ["bnp"] },
+      { name: "Dynatrace", used: ["bnp"] },
+      { name: "ELK", used: ["bnp"] },
+      { name: "OpenSearch", used: ["bnp"] },
+      { name: "ServiceNow", used: ["bnp"] },
+    ],
   },
   {
-    id: 4,
-    name: "stream",
-    img: "/s.svg",
-    nameImg: "/streamName.svg",
-  },
-  {
-    id: 5,
-    name: "docker.",
-    img: "/dock.svg",
-    nameImg: "/dockerName.svg",
+    title: "Development",
+    tools: [
+      { name: "Python", used: ["bnp", "cloudside", "projects"] },
+      { name: "JavaScript", used: ["bnp", "cloudside"] },
+      { name: "TypeScript", used: ["cloudside", "projects"] },
+      { name: "Node.js", used: ["bnp", "cloudside"] },
+      { name: "React", used: ["cloudside", "projects"] },
+      { name: "Angular", used: ["cloudside"] },
+      { name: "Flask", used: ["cloudside"] },
+      { name: "Playwright", used: ["projects"] },
+    ],
   },
 ];
 
-export const workExperience = [
+export const education = [
   {
-    id: 1,
-    title: "Frontend Engineer Intern",
-    desc: "Assisted in the development of a web-based platform using React.js, enhancing interactivity.",
-    className: "md:col-span-2",
-    thumbnail: "/exp1.svg",
+    title: "MEng, Information Systems Security",
+    place: "Concordia University",
+    period: "2023 to 2024",
   },
   {
-    id: 2,
-    title: "Mobile App Dev - JSM Tech",
-    desc: "Designed and developed mobile app for both iOS & Android platforms using React Native.",
-    className: "md:col-span-2", // change to md:col-span-2
-    thumbnail: "/exp2.svg",
-  },
-  {
-    id: 3,
-    title: "Freelance App Dev Project",
-    desc: "Led the dev of a mobile app for a client, from initial concept to deployment on app stores.",
-    className: "md:col-span-2", // change to md:col-span-2
-    thumbnail: "/exp3.svg",
-  },
-  {
-    id: 4,
-    title: "Lead Frontend Developer",
-    desc: "Developed and maintained user-facing features using modern frontend technologies.",
-    className: "md:col-span-2",
-    thumbnail: "/exp4.svg",
+    title: "BE, Computer Science",
+    place: "Visvesvaraya Technological University, India",
+    period: "2017 to 2021",
   },
 ];
 
-export const socialMedia = [
+const credly = (id: string) => `https://www.credly.com/badges/${id}`;
+
+export const credentials = [
   {
-    id: 1,
-    img: "/git.svg",
+    title: "Professional Cloud Architect",
+    issuer: "Google Cloud",
+    date: "May 2025",
+    kind: "Certification",
+    href: credly("dd4c5a79-efec-404f-b341-0606438685f3"),
   },
   {
-    id: 2,
-    img: "/twit.svg",
+    title: "Practical Junior Penetration Tester (PJPT)",
+    issuer: "TCM Security",
+    date: "Jan 2024",
+    kind: "Certification",
+    href: "https://www.credential.net/e1ed5fdb-ce2f-4a3d-b4bb-f0e68b67dea1",
   },
   {
-    id: 3,
-    img: "/link.svg",
+    title: "Build Infrastructure with Terraform",
+    issuer: "Google Cloud",
+    date: "Apr 2025",
+    kind: "Skill badge",
+    href: credly("f1806f6c-efaf-4cbe-abee-167903e7c4db"),
+  },
+  {
+    title: "Cloud Architecture: Design, Implement, and Manage",
+    issuer: "Google Cloud",
+    date: "Apr 2025",
+    kind: "Skill badge",
+    href: credly("72dd3161-7c50-4a42-aea4-e46ccd82ac39"),
+  },
+  {
+    title: "Optimize Costs for Google Kubernetes Engine",
+    issuer: "Google Cloud",
+    date: "Apr 2025",
+    kind: "Skill badge",
+    href: credly("d2054a0c-3396-4b94-884c-335137bb31df"),
+  },
+  {
+    title: "Deploy and Manage Apigee X",
+    issuer: "Google Cloud",
+    date: "Apr 2025",
+    kind: "Skill badge",
+    href: credly("2c3dfd44-85f5-42f0-98d1-2898641f9368"),
   },
 ];
