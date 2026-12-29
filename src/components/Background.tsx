@@ -12,7 +12,7 @@ export default function Background() {
   return (
     <section
       id="background"
-      className="bg-ground pt-24 pb-28 md:pt-36 md:pb-44"
+      className="bg-ground pt-16 pb-20 md:pt-36 md:pb-44"
     >
       <div className="gutter">
         <div className="grid items-end gap-10 md:grid-cols-[1fr_minmax(0,380px)] md:gap-16 lg:gap-24">
@@ -35,7 +35,7 @@ export default function Background() {
           />
         </div>
 
-        <div className="mt-20 grid gap-x-12 gap-y-14 lg:mt-28 lg:grid-cols-[260px_1fr]">
+        <div className="mt-14 grid gap-x-12 gap-y-14 lg:mt-28 lg:grid-cols-[260px_1fr]">
           <h3 className="-mb-9 text-soft lg:mb-0 lg:pt-2">Certifications</h3>
           <ul className="space-y-8">
             {certifications.map((item) => (
@@ -71,7 +71,7 @@ export default function Background() {
                   href={item.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-lg font-medium underline decoration-line decoration-2 underline-offset-[5px] transition-colors hover:decoration-link"
+                  className="-my-2 inline-block py-2 text-lg font-medium underline decoration-line decoration-2 underline-offset-[5px] transition-colors hover:decoration-link"
                 >
                   {item.title}
                   <FiArrowUpRight

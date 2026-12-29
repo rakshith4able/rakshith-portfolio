@@ -144,20 +144,21 @@ export default function Playground() {
   }
 
   return (
-    <section id="gateway" className="bg-ground py-24 md:py-36">
+    <section id="gateway" className="bg-ground py-16 md:py-36">
       <div className="gutter grid gap-x-12 lg:grid-cols-[1fr_220px_minmax(0,1.3fr)] lg:grid-rows-[1fr_auto]">
-        <div className="lg:col-span-2">
+        {/* On phones the checks sit right above the buttons, in view of both. */}
+        <div className="max-lg:contents lg:col-span-2">
           <h2 className="display text-[clamp(2.1rem,4.3vw,4rem)]">
             Send a request through the gateway
           </h2>
-          <p className="mt-6 max-w-[48ch] text-lg text-soft">
+          <p className="mt-4 max-w-[48ch] text-soft lg:mt-6 lg:text-lg">
             This is the kind of policy chain I build in Apigee. Break something,
             send a request, and see which check stops it.
           </p>
 
-          <div className="mt-10 flex flex-wrap gap-x-10 gap-y-6">
-            <div>
-              <p id="cert-label" className="mb-2 text-soft">
+          <div className="mt-4 grid gap-3 max-lg:order-3 lg:mt-10 lg:flex lg:flex-wrap lg:gap-x-10 lg:gap-y-6">
+            <div className="max-lg:flex max-lg:items-center max-lg:justify-between">
+              <p id="cert-label" className="text-soft lg:mb-2">
                 Client certificate
               </p>
               <button
@@ -187,8 +188,13 @@ export default function Playground() {
               </button>
             </div>
 
-            <fieldset>
-              <legend className="mb-2 text-soft">Access token</legend>
+            <fieldset className="max-lg:flex max-lg:items-center max-lg:justify-between">
+              <legend className="text-soft max-lg:sr-only lg:mb-2">
+                Access token
+              </legend>
+              <span aria-hidden="true" className="text-soft lg:hidden">
+                Token
+              </span>
               <div className="flex h-12 rounded-[10px] bg-field p-1">
                 {tokenOptions.map((option) => (
                   <label
@@ -219,18 +225,18 @@ export default function Playground() {
             </fieldset>
           </div>
 
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-4 grid grid-cols-2 gap-3 max-lg:order-4 lg:mt-7 lg:flex">
             <button
               type="button"
               onClick={sendOne}
-              className="action bg-solid text-on-solid hover:bg-blue hover:text-white"
+              className="action justify-center bg-solid text-on-solid hover:bg-blue hover:text-white"
             >
               Send request
             </button>
             <button
               type="button"
               onClick={sendBurst}
-              className="action bg-field hover:bg-blue hover:text-white"
+              className="action justify-center bg-field hover:bg-blue hover:text-white"
             >
               Send {BURST} at once
             </button>
@@ -239,16 +245,17 @@ export default function Playground() {
         <div
           role="log"
           aria-label="Gateway responses"
-          className="mt-10 lg:row-start-2 lg:mt-14 lg:min-h-[150px]"
+          className="mt-3 max-lg:order-2 lg:row-start-2 lg:mt-14 lg:min-h-[150px]"
         >
           <motion.p
             key={latest?.id ?? 0}
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
+            className="flex min-h-12 items-center gap-4 lg:block"
           >
             <span
-              className={`display block text-[4.5rem] tabular-nums sm:text-[5.5rem] ${
+              className={`display text-[2.6rem] tabular-nums lg:block lg:text-[5.5rem] ${
                 !latest
                   ? "text-line"
                   : latest.status === 200
@@ -258,12 +265,12 @@ export default function Playground() {
             >
               {latest?.status ?? "000"}
             </span>
-            <span className="mt-2 block text-lg">
+            <span className="leading-snug lg:mt-2 lg:block lg:text-lg">
               {latest?.message ?? "Waiting for the first request"}
             </span>
           </motion.p>
         </div>
-        <div className="mt-8 max-lg:order-last lg:row-start-2 lg:mt-14">
+        <div className="mt-8 max-lg:order-5 lg:row-start-2 lg:mt-14">
           <p className="text-soft">Quota this minute</p>
           <p className="mt-1 text-2xl font-medium tabular-nums">
             {quotaUsed} of {QUOTA_LIMIT}
@@ -287,7 +294,7 @@ export default function Playground() {
             <button
               type="button"
               onClick={reset}
-              className="font-semibold text-link underline underline-offset-4"
+              className="-my-3 inline-block py-3 font-semibold text-link underline underline-offset-4"
             >
               Reset it
             </button>
@@ -296,12 +303,12 @@ export default function Playground() {
 
         <ol
           ref={track}
-          className="relative self-center max-lg:mt-4 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:pl-6"
+          className="relative self-center max-lg:order-1 max-lg:mt-5 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:pl-6"
         >
           <li
             data-lane
             aria-hidden="true"
-            className="absolute inset-y-0 left-0 w-[116px] sm:w-[190px] lg:left-6 lg:w-[150px] xl:w-[190px]"
+            className="absolute inset-y-0 left-0 w-[92px] sm:w-[190px] lg:left-6 lg:w-[150px] xl:w-[190px]"
           >
             <span className="absolute inset-y-0 left-1/2 w-px bg-line" />
           </li>
@@ -316,9 +323,9 @@ export default function Playground() {
             return (
               <li
                 key={station.id}
-                className="flex h-[88px] items-center gap-6 sm:h-[132px] sm:gap-10 lg:h-[112px] lg:gap-7 xl:h-[126px]"
+                className="flex h-[58px] items-center gap-5 sm:h-[104px] sm:gap-10 lg:h-[112px] lg:gap-7 xl:h-[126px]"
               >
-                <span className="relative h-[44px] w-[116px] shrink-0 sm:h-[71px] sm:w-[190px] lg:h-[56px] lg:w-[150px] xl:h-[71px] xl:w-[190px]">
+                <span className="relative h-[34px] w-[92px] shrink-0 sm:h-[71px] sm:w-[190px] lg:h-[56px] lg:w-[150px] xl:h-[71px] xl:w-[190px]">
                   <Ring side="back" className={tone} />
                   <Ring side="front" className={tone} />
                   {station.id === "target" && (
@@ -330,10 +337,10 @@ export default function Playground() {
                   )}
                 </span>
                 <span>
-                  <span className="block text-xl font-semibold sm:text-2xl">
+                  <span className="block text-[17px] leading-tight font-semibold sm:text-2xl">
                     {station.name}
                   </span>
-                  <span className="mt-0.5 block max-w-[24ch] leading-snug text-soft">
+                  <span className="mt-0.5 block text-sm leading-snug text-soft sm:max-w-[24ch] sm:text-[17px]">
                     {station.detail}
                   </span>
                 </span>

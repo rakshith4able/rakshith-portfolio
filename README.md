@@ -30,6 +30,7 @@ All text lives in [`src/data/index.ts`](src/data/index.ts): profile, jobs, proje
 | --- | --- |
 | `src/components/SkillSculpture.tsx` | The strands behind the page and every shape they take |
 | `src/lib/stage.ts` | How a section tells the strands what to draw |
+| `src/lib/reel.ts` | The cards that are swiped sideways on phones and tablets |
 | `src/lib/hello.ts` | The handwritten hello at the start |
 | `src/lib/gateway.ts` | Rules behind the request playground |
 | `src/components/demos/` | The small demo on each project |

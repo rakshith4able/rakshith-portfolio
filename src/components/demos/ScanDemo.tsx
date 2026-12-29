@@ -44,7 +44,7 @@ export default function ScanDemo() {
   });
 
   return (
-    <div ref={root} className="flex h-full flex-col p-5 sm:p-8">
+    <div ref={root} className="flex h-full flex-col p-5 lg:p-8">
       <div className="flex items-center justify-between gap-4">
         <p className="text-lg leading-snug font-semibold">
           Find the risky call in these bytes
@@ -52,14 +52,14 @@ export default function ScanDemo() {
         <button
           type="button"
           onClick={scan}
-          className="h-11 shrink-0 rounded-[10px] bg-white px-5 font-semibold text-ink transition-colors hover:bg-[#c9d4ff]"
+          className="h-11 min-w-24 shrink-0 rounded-[10px] bg-white px-5 font-semibold text-ink transition-colors hover:bg-[#c9d4ff]"
         >
-          {found ? "Scan again" : "Scan"}
+          {found ? "Rescan" : "Scan"}
         </button>
       </div>
       <div
         aria-hidden="true"
-        className="mt-4 grid flex-1 grid-cols-8 font-mono text-[15px] text-[#aab4dd] sm:text-lg"
+        className="mt-4 grid flex-1 grid-cols-8 font-mono text-[15px] text-[#aab4dd] lg:text-lg"
       >
         {bytes.map((byte, index) => (
           <span

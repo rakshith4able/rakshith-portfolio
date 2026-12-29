@@ -44,17 +44,17 @@ export default function ClusterDemo() {
   const missing = initialPods.length - pods.length;
 
   return (
-    <div className="flex h-full flex-col p-5 sm:p-8">
+    <div className="flex h-full flex-col p-5 lg:p-8">
       <p className="text-lg font-semibold">
         Delete a pod. The cluster brings it back.
       </p>
-      <div className="mt-5 grid flex-1 grid-cols-3 gap-3">
+      <div className="mt-4 grid flex-1 grid-cols-3 gap-2.5 lg:mt-5 lg:gap-3">
         {NODES.map((name, node) => (
           <div
             key={name}
-            className="flex flex-col rounded-xl bg-white/6 p-3 sm:p-4"
+            className="flex flex-col rounded-xl bg-white/6 p-3 lg:p-4"
           >
-            <div className="grid flex-1 content-start justify-items-center gap-2 sm:grid-cols-2">
+            <div className="grid flex-1 content-start justify-items-center gap-2 lg:grid-cols-2">
               <AnimatePresence mode="popLayout">
                 {pods
                   .filter((pod) => pod.node === node)
@@ -75,12 +75,14 @@ export default function ClusterDemo() {
                       whileHover={{ backgroundColor: "#ff7430" }}
                       whileTap={{ scale: 0.95 }}
                       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                      className="h-13 w-13 rounded-[10px] bg-[#4567f2] sm:h-16 sm:w-16"
+                      className="h-13 w-13 rounded-[10px] bg-[#4567f2] lg:h-16 lg:w-16"
                     />
                   ))}
               </AnimatePresence>
             </div>
-            <span className="text-white/75">{name}</span>
+            <span className="text-center text-sm whitespace-nowrap text-white/75 lg:text-left lg:text-[17px]">
+              {name}
+            </span>
           </div>
         ))}
       </div>

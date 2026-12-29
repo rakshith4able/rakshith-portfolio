@@ -2,17 +2,21 @@
 
 import { useRef } from "react";
 import { profile } from "@/data";
-import { gsap, MOTION_OK, useGSAP } from "@/lib/motion";
+import { gsap, useGSAP } from "@/lib/motion";
 import { useCue } from "@/lib/stage";
 
 export default function Hero() {
   const copy = useRef<HTMLDivElement>(null);
-  const root = useCue<HTMLElement>("gateway", "hero");
+  const view = useRef<HTMLDivElement>(null);
+  const root = useCue<HTMLElement>("gateway", "hero", { view });
 
   useGSAP(
     () => {
       const media = gsap.matchMedia();
-      media.add(MOTION_OK, () => {
+      // On phones the text scrolls away by itself, as anything else would.
+      const wide =
+        "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
+      media.add(wide, () => {
         gsap.to(copy.current, {
           autoAlpha: 0,
           y: -80,
@@ -34,11 +38,16 @@ export default function Hero() {
       ref={root}
       id="top"
       data-window
-      className="relative h-svh min-h-[620px] overflow-hidden text-white"
+      className="relative flex min-h-svh flex-col overflow-hidden text-white md:block md:h-svh md:min-h-[620px]"
     >
       <div
+        ref={view}
+        aria-hidden="true"
+        className="mt-15 min-h-[180px] flex-1 md:hidden"
+      />
+      <div
         ref={copy}
-        className="gutter flex h-full flex-col justify-start pt-24 md:justify-center md:pt-14"
+        className="gutter flex flex-col justify-center pb-8 md:h-full md:pt-14 md:pb-0"
       >
         <div>
           <p className="fade-in text-xl font-medium md:text-[1.7rem]">
@@ -59,16 +68,16 @@ export default function Hero() {
             <p className="mt-5 max-w-[46ch] text-[17px] text-white/85 md:mt-8 md:text-xl md:leading-normal">
               {profile.intro}
             </p>
-            <div className="mt-6 flex w-fit flex-wrap gap-3 md:mt-9">
+            <div className="mt-6 grid grid-cols-2 gap-3 md:mt-9 md:flex">
               <a
                 href="#work"
-                className="action bg-white text-ink hover:bg-[#c9d4ff]"
+                className="action justify-center bg-white text-ink hover:bg-[#c9d4ff]"
               >
                 See my work
               </a>
               <a
                 href="#contact"
-                className="action bg-white/12 hover:bg-white/22"
+                className="action justify-center bg-white/12 hover:bg-white/22"
               >
                 Get in touch
               </a>

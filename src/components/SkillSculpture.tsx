@@ -11,7 +11,7 @@ import {
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { HELLO_POINTS, helloPath } from "@/lib/hello";
-import { shapes, type Place, type Shape } from "@/lib/stage";
+import { shapes, type Place, type Reel, type Shape } from "@/lib/stage";
 import { RIPPLE_SECONDS, type Touch } from "@/lib/touch";
 
 /**
@@ -31,50 +31,50 @@ const GOLDEN_ANGLE = 2.39996323;
 
 const FOV = 34;
 const CAMERA_DISTANCE = 12;
+/** Half the height the camera sees at a distance of 1. */
+const HALF_VIEW = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 const REVEAL_SECONDS = 2.6;
+/** Between two sections on a phone the strands draw out, then in again. */
+const LEAVE_SECONDS = 0.2;
+const ENTER_SECONDS = 1.2;
 const MORPH_SECONDS = 1.9;
 /** The hello is written, held for a moment, then becomes the gateway. */
 const WRITE_SECONDS = 2;
 const GREETING_SECONDS = 3.1;
 
-/** `shift` moves a shape right on wide screens, as a share of half the width. */
 type Pose = {
   rotation: [number, number, number];
-  narrowScale: number;
+  /** Width and height once turned. Phones scale this to fit the section's view. */
+  size: [number, number];
   wideScale?: number;
+  /** Moves a shape right on wide screens, as a share of half the width. */
   shift?: number;
 };
-/** Narrow scales are set for this width to height, then follow the screen. */
-const TALL_PHONE = 0.46;
 const poses: Record<Shape, Pose> = {
-  gateway: { rotation: [0.3, 0, -0.16], narrowScale: 0.52 },
-  cluster: { rotation: [0.22, -0.35, 0.06], narrowScale: 0.46 },
-  monitoring: { rotation: [0.5, -0.42, 0], narrowScale: 0.5 },
-  loop: { rotation: [0.3, -0.2, -0.08], narrowScale: 0.52, wideScale: 0.9 },
-  code: { rotation: [0.1, -0.16, 0], narrowScale: 0.52 },
-  fleet: { rotation: [0.72, -0.5, 0.06], narrowScale: 0.5, wideScale: 0.9 },
-  mark: { rotation: [0.06, -0.34, 0], narrowScale: 0.36 },
+  gateway: { rotation: [0.3, 0, -0.16], size: [6, 4.2] },
+  cluster: { rotation: [0.22, -0.35, 0.06], size: [5.6, 5.3] },
+  monitoring: { rotation: [0.5, -0.42, 0], size: [6.2, 4.2] },
+  loop: { rotation: [0.3, -0.2, -0.08], size: [5.9, 3.6], wideScale: 0.9 },
+  code: { rotation: [0.1, -0.16, 0], size: [5.8, 4.1] },
+  fleet: { rotation: [0.72, -0.5, 0.06], size: [6.3, 4], wideScale: 0.9 },
+  mark: { rotation: [0.06, -0.34, 0], size: [5, 5.7] },
   hello: {
     rotation: [0.04, -0.2, 0.05],
-    narrowScale: 0.56,
+    size: [5.7, 2.5],
     wideScale: 0.84,
     shift: 0.035,
   },
-  network: { rotation: [0.16, -0.46, 0.03], narrowScale: 0.47, wideScale: 0.9 },
+  network: { rotation: [0.16, -0.46, 0.03], size: [5.8, 5], wideScale: 0.9 },
 };
 
 /** Strands fade above `top` and below `bottom` (screen height, -1 to 1). */
 const CLEAR = { top: 3, bottom: -3 };
+/** Where the shape sits beside the text. Phones use the section's view instead. */
 type Layout = { y: number; top: number; bottom: number };
-const wideLayouts: Record<Place, Layout> = {
+const layouts: Record<Place, Layout> = {
   hero: { y: 0.1, ...CLEAR },
   work: { y: 0.1, top: CLEAR.top, bottom: -0.86 },
   contact: { y: 0, ...CLEAR },
-};
-const narrowLayouts: Record<Place, Layout> = {
-  hero: { y: -1.85, top: -0.29, bottom: CLEAR.bottom },
-  work: { y: 1.5, top: CLEAR.top, bottom: -0.03 },
-  contact: { y: 1.76, top: CLEAR.top, bottom: -0.02 },
 };
 
 /** Cursor push and click ripple, shared by the strands and the ring. */
@@ -527,9 +527,7 @@ function seeded(seed: number) {
   };
 }
 
-type SculptureProps = {
-  shape: Shape;
-  place: Place;
+type SculptureProps = Cue & {
   touchRef: RefObject<Touch>;
   still: boolean;
 };
@@ -603,17 +601,37 @@ const strandLook = {
   depthWrite: false,
   side: THREE.DoubleSide,
 };
+const GATEWAY = shapes.indexOf("gateway");
 const HELLO = shapes.indexOf("hello");
+
+type Morph = {
+  from: number;
+  to: number;
+  amount: number;
+  ring: number;
+  /** The cards being followed, and how far along them the strands are. */
+  reel: RefObject<Reel> | null;
+  at: number;
+};
+/** What a section asks the strands to do. */
+type Cue = {
+  shape: Shape;
+  place: Place;
+  view: HTMLElement | null;
+  reel: RefObject<Reel> | null;
+};
 const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
 
 function Sculpture({
-  shape: cue,
-  place,
+  shape: askedShape,
+  place: askedPlace,
+  view: askedView,
+  reel: askedReel,
   touchRef,
   still,
   onReady,
 }: SculptureProps & { onReady: () => void }) {
-  const greets = !still && place === "hero";
+  const greets = !still && askedPlace === "hero";
   const size = useThree((state) => state.size);
   const setDpr = useThree((state) => state.setDpr);
   const invalidate = useThree((state) => state.invalidate);
@@ -626,8 +644,21 @@ function Sculpture({
   const ring = useRef<THREE.ShaderMaterial>(null);
   const elapsed = useRef(0);
   const hover = useRef({ x: 0, y: 0, strength: 0 });
-  const [first] = useState(() => shapes.indexOf(greets ? "hello" : cue));
-  const morph = useRef({ from: first, to: first, amount: 1, ring: 0 });
+  const [first] = useState(() => shapes.indexOf(greets ? "hello" : askedShape));
+  const morph = useRef<Morph>({
+    from: first,
+    to: first,
+    amount: 1,
+    ring: 0,
+    reel: null,
+    at: 0,
+  });
+  const shown = useRef<Cue | null>(null);
+  /** How much of the strands is drawn. The hello has its own way in. */
+  const drawn = useRef({
+    amount: first === HELLO ? 1 : 0,
+    seconds: REVEAL_SECONDS,
+  });
   const greeting = useRef(greets);
   const [complete, setComplete] = useState(false);
   const pace = useRef({ frames: 0, quick: 0, level: 0 });
@@ -677,7 +708,19 @@ function Sculpture({
     [],
   );
 
-  useEffect(() => invalidate(), [invalidate, cue, place]);
+  useEffect(
+    () => invalidate(),
+    [invalidate, askedShape, askedPlace, askedView, askedReel],
+  );
+
+  // Without motion nothing is drawn between changes, and scrolling is a change.
+  useEffect(() => {
+    if (!still) return;
+    const redraw = () => invalidate();
+    const options = { capture: true, passive: true };
+    window.addEventListener("scroll", redraw, options);
+    return () => window.removeEventListener("scroll", redraw, options);
+  }, [invalidate, still]);
 
   // Prepare the shaders in the background, so the page never stalls on them.
   // Once the full one is ready, the strands below reuse it without a wait.
@@ -711,17 +754,75 @@ function Sculpture({
     const touch = touchRef.current;
     elapsed.current += delta;
 
+    // On phones each section has its own view. The strands draw out of the old
+    // one before they draw into the next, so they never cross the text between.
+    const asked: Cue = {
+      shape: askedShape,
+      place: askedPlace,
+      view: askedView,
+      reel: askedReel,
+    };
+    const last = shown.current;
+    const draw = drawn.current;
+    const changesView =
+      !still && !!last?.view && !!asked.view && last.view !== asked.view;
+    if (changesView) draw.amount -= delta / LEAVE_SECONDS;
+    const leaving = changesView && draw.amount > 0;
+    const entering = changesView && !leaving;
+    if (entering) {
+      draw.amount = 0;
+      draw.seconds = ENTER_SECONDS;
+    } else if (!leaving) {
+      draw.amount = Math.min(1, draw.amount + delta / draw.seconds);
+    }
+    const now = leaving && last ? last : asked;
+    shown.current = now;
+    const { shape: cue, place, view, reel } = now;
+
     // The greeting ends on time, or as soon as the visitor scrolls on.
     if (elapsed.current > GREETING_SECONDS || !greets || cue !== "gateway") {
       greeting.current = false;
     }
-    const wanted: Shape = greeting.current ? "hello" : cue;
+    const cards = reel?.current;
+    const front = cards ? cards.shapes[Math.round(cards.at)] : cue;
+    const wanted: Shape = greeting.current ? "hello" : front;
     const name = complete || OPENING.includes(wanted) ? wanted : "gateway";
     const shape = shapes.indexOf(name);
 
-    // Move to the chosen shape. A new choice mid-way hurries the current move.
     const change = morph.current;
-    if (still) {
+    if (entering) {
+      change.from = change.to = shape;
+      change.amount = 1;
+      change.ring = shape === GATEWAY ? 1 : 0;
+      change.reel = null;
+      touch.spin = touch.spinSpeed = 0;
+    }
+    const arrived = change.amount === 1 && change.to === shape;
+    const swiping =
+      !still && !!cards && complete && (change.reel === reel || arrived);
+    if (swiping) {
+      // Follow the cards: halfway to the next card is halfway to its shape.
+      if (change.reel !== reel) change.at = Math.round(cards.at);
+      change.reel = reel;
+      change.at = damp(change.at, cards.at, 16, delta);
+      if (Math.abs(change.at - cards.at) < 0.002) change.at = cards.at;
+      const card = Math.min(Math.floor(change.at), cards.shapes.length - 2);
+      change.from = shapes.indexOf(cards.shapes[card]);
+      change.to = shapes.indexOf(cards.shapes[card + 1]);
+      change.amount = change.at - card;
+    } else if (change.reel) {
+      // The cards have scrolled away. Carry on from the nearest shape.
+      change.reel = null;
+      if (change.amount < 0.5) {
+        [change.from, change.to] = [change.to, change.from];
+        change.amount = 1 - change.amount;
+      }
+    }
+
+    // Move to the chosen shape. A new choice mid-way hurries the current move.
+    if (swiping) {
+      // The cards decide.
+    } else if (still) {
       change.from = change.to = shape;
       change.amount = 1;
     } else if (change.amount < 1) {
@@ -751,49 +852,71 @@ function Sculpture({
       delta,
     );
 
-    const reveal =
-      still || first === HELLO
-        ? 1
-        : easeOut(Math.min(1, elapsed.current / REVEAL_SECONDS));
-    const half = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    const reveal = still ? 1 : easeOut(draw.amount);
+    const half = HALF_VIEW;
     const aspect = size.width / size.height;
-    const rate = still ? 1000 : 2.2;
+    const settling = entering || elapsed.current < 0.1;
+    const rate = still || settling ? 1000 : 2.2;
 
     // The gateway tips forward as the visitor scrolls away from the hero.
     const scrolled =
       place === "hero" ? Math.min(1, window.scrollY / size.height) : 0;
     progress.current = damp(progress.current, scrolled, rate * 2, delta);
 
-    // The work section stacks its text below the strands on tablets as well.
-    const stacked = narrow || (place === "work" && size.width < 1024);
-    const layout = (stacked ? narrowLayouts : wideLayouts)[place];
-    const halfWidth = half * aspect * CAMERA_DISTANCE;
-    const pose = poses[name];
-    const scale = stacked
-      ? pose.narrowScale * Math.min(1.5, aspect / TALL_PHONE)
-      : Math.min(1.06, (halfWidth * 0.5) / 2.95) * (pose.wideScale ?? 1);
-    const x = stacked ? 0 : halfWidth * (0.5 + (pose.shift ?? 0));
-    group.position.x =
-      elapsed.current < 0.1 ? x : damp(group.position.x, x, rate, delta);
-    group.position.y = damp(group.position.y, layout.y, rate, delta);
-
+    const from = poses[shapes[swiping ? change.from : shape]];
+    const to = poses[shapes[swiping ? change.to : shape]];
+    const between = (a: number, b: number) =>
+      swiping ? a + (b - a) * change.amount : b;
+    const turnRate = swiping && !settling ? 9 : rate;
     const values = material.current.uniforms;
+    const clear = values.uClear.value;
+
+    // On phones the section has a view: an empty box above its text. The strands
+    // fit inside it and scroll with the page. On wide screens it is not shown.
+    const box = view?.getBoundingClientRect();
+    let scale: number;
+    if (view && box && box.height > 0) {
+      const unit = (2 * half * CAMERA_DISTANCE) / size.height;
+      const fit = (pose: Pose) =>
+        Math.min(box.width / pose.size[0], box.height / pose.size[1]) * unit;
+      scale = between(fit(from), fit(to));
+
+      const y = (size.height / 2 - box.top - box.height / 2) * unit;
+      const edge = (pixels: number) => 1 - (pixels / size.height) * 2;
+      // Strands may reach the top of the screen, but not the text above a view.
+      const above = Math.min(1, Math.max(0, box.top / 80)) * 0.18;
+      group.position.x = damp(group.position.x, 0, rate, delta);
+      group.position.y = y;
+      clear.set(
+        place === "hero" ? CLEAR.top : edge(box.top) - above,
+        edge(box.bottom),
+      );
+    } else {
+      const layout = layouts[place];
+      const halfWidth = half * aspect * CAMERA_DISTANCE;
+      const x = halfWidth * (0.5 + (to.shift ?? 0));
+      scale = Math.min(1.06, (halfWidth * 0.5) / 2.95) * (to.wideScale ?? 1);
+      group.position.x = damp(group.position.x, x, rate, delta);
+      group.position.y = damp(group.position.y, layout.y, rate, delta);
+      clear.set(
+        damp(clear.x, layout.top, rate * 1.5, delta),
+        damp(clear.y, layout.bottom, rate * 1.5, delta),
+      );
+    }
+
     values.uTime.value = 20 + (still ? 0 : elapsed.current);
     values.uReveal.value = reveal;
     values.uScroll.value = progress.current;
     values.uPixel.value = half / size.height;
-    const clear = values.uClear.value;
-    clear.set(
-      damp(clear.x, layout.top, rate * 1.5, delta),
-      damp(clear.y, layout.bottom, rate * 1.5, delta),
-    );
     values.uCount.value = count;
     const written = Math.min(1, elapsed.current / WRITE_SECONDS);
     values.uWrite.value = written * written * (3 - 2 * written);
-    values.uMorph.value = change.amount;
+    // A shape at rest is drawn as `uTo`, which takes half the work.
+    const resting = change.amount === 0;
+    values.uMorph.value = resting ? 1 : change.amount;
     values.uFrom.value = change.from;
-    values.uTo.value = change.to;
-    values.uSamples.value = change.amount < 1 ? 4 : 2;
+    values.uTo.value = resting ? change.from : change.to;
+    values.uSamples.value = resting || change.amount === 1 ? 2 : 4;
     values.uPointer.value.set(
       soft.x * half * aspect,
       soft.y * half,
@@ -805,8 +928,13 @@ function Sculpture({
       touch.rippleAge,
     );
 
-    const showRing = change.to === 0 ? 1 : 0;
-    change.ring = still ? showRing : damp(change.ring, showRing, 3, delta);
+    const showRing = between(
+      change.from === GATEWAY ? 1 : 0,
+      change.to === GATEWAY ? 1 : 0,
+    );
+    change.ring = still
+      ? showRing
+      : damp(change.ring, showRing, swiping ? 12 : 3, delta);
     const ringValues = ring.current.uniforms;
     ringValues.uShow.value = change.ring * reveal;
     ringValues.uPixel.value = values.uPixel.value;
@@ -816,25 +944,27 @@ function Sculpture({
     const lean = still ? 0 : soft.strength;
     group.rotation.x = damp(
       group.rotation.x,
-      pose.rotation[0] - soft.y * 0.08 * lean + progress.current * 0.35,
-      rate,
+      between(from.rotation[0], to.rotation[0]) -
+        soft.y * 0.08 * lean +
+        progress.current * 0.35,
+      turnRate,
       delta,
     );
     group.rotation.y =
       damp(
         group.rotation.y - group.userData.spin,
-        pose.rotation[1],
-        rate,
+        between(from.rotation[1], to.rotation[1]),
+        turnRate,
         delta,
       ) + touch.spin;
     group.userData.spin = touch.spin;
     group.rotation.z = damp(
       group.rotation.z,
-      pose.rotation[2] - soft.x * 0.05 * lean,
-      rate,
+      between(from.rotation[2], to.rotation[2]) - soft.x * 0.05 * lean,
+      turnRate,
       delta,
     );
-    group.scale.setScalar(damp(group.scale.x, scale, rate, delta));
+    group.scale.setScalar(damp(group.scale.x, scale, turnRate, delta));
 
     // On a slow device, draw fewer pixels first, then fewer strands. Stutter
     // from other programs still leaves some quick frames, so it does not count.
@@ -858,12 +988,7 @@ function Sculpture({
   });
 
   return (
-    <group
-      ref={root}
-      position={[0, (narrow ? narrowLayouts : wideLayouts).hero.y, 0]}
-      scale={narrow ? 0.52 : 1}
-      userData={{ spin: 0 }}
-    >
+    <group ref={root} userData={{ spin: 0 }}>
       <mesh ref={strands} geometry={geometry} frustumCulled={false}>
         <shaderMaterial
           key={complete ? "full" : "opening"}

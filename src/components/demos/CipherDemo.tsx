@@ -50,10 +50,11 @@ export default function CipherDemo() {
     };
   }, [message, password]);
 
-  const field = "mt-1.5 h-12 w-full rounded-[10px] bg-white/10 px-4 text-base";
+  const field =
+    "mt-1.5 h-12 w-full rounded-[10px] bg-white/10 px-3 text-base font-normal lg:px-4 lg:font-semibold";
 
   return (
-    <div className="flex h-full flex-col p-5 sm:p-8">
+    <div className="flex h-full flex-col p-5 lg:p-8">
       <div className="grid grid-cols-[1.5fr_1fr] gap-3 font-semibold">
         <label>
           Message
@@ -78,13 +79,13 @@ export default function CipherDemo() {
       </div>
       <div
         aria-hidden="true"
-        className="mt-5 grid flex-1 content-center gap-1.5 font-mono text-[13px] font-medium sm:text-[15px]"
+        className="mt-5 grid flex-1 content-center gap-1.5 font-mono text-[13px] font-medium lg:text-[15px]"
         style={{ gridTemplateColumns: "repeat(8, minmax(0, 1fr))" }}
       >
         {output.map((byte, index) => (
           <span
             key={index}
-            className="flex h-10 items-center justify-center rounded-[8px] sm:h-14 transition-colors duration-500"
+            className="flex h-10 items-center justify-center rounded-[8px] lg:h-14 transition-colors duration-500"
             style={{
               backgroundColor: `color-mix(in oklab, #4567f2, #131b40 ${(parseInt(byte, 16) / 255) * 100}%)`,
             }}

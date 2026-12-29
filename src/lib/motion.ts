@@ -23,7 +23,4 @@ export function usePrefersReducedMotion() {
   );
 }
 
-/** Media query for GSAP animations that should only run with motion allowed. */
-export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
-
 export { gsap, ScrollTrigger, useGSAP };

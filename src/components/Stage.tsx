@@ -21,7 +21,7 @@ function isOpen(target: EventTarget | null) {
 
 /** The fixed backdrop. Sections without a background let it show through. */
 export default function Stage() {
-  const { shape, place, visible } = useStage();
+  const { shape, place, visible, view, reel } = useStage();
   const still = usePrefersReducedMotion();
   const touchRef = useRef(createTouch());
   const [supported, setSupported] = useState(false);
@@ -110,6 +110,8 @@ export default function Stage() {
         <SkillSculpture
           shape={shape}
           place={place}
+          view={view}
+          reel={reel}
           running={visible}
           touchRef={touchRef}
           still={still}

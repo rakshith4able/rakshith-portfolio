@@ -14,16 +14,16 @@ export default function Tools() {
   const [filter, setFilter] = useState<Filter>("all");
 
   return (
-    <section id="tools" className="bg-ground py-24 md:py-36">
+    <section id="tools" className="bg-ground py-16 md:py-36">
       <div className="gutter">
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+        <div className="contents justify-between gap-8 lg:flex lg:items-end">
           <h2 className="display max-w-[14ch] text-[clamp(2.5rem,5vw,5rem)]">
             Tools, and where I used them
           </h2>
           <div
             role="group"
             aria-label="Show tools used at"
-            className="-mx-1.5 flex flex-wrap font-medium sm:-mx-3 sm:text-lg"
+            className="sticky top-0 z-10 -mx-1.5 mt-5 flex flex-wrap bg-ground py-1.5 font-medium sm:-mx-3 sm:text-lg lg:static lg:mt-0 lg:py-0"
           >
             {filters.map((item) => (
               <button
@@ -48,15 +48,15 @@ export default function Tools() {
           </div>
         </div>
 
-        <dl className="mt-12 lg:mt-16">
+        <dl className="mt-3 lg:mt-16">
           {toolGroups.map((group) => (
             <div
               key={group.title}
-              className="grid gap-x-12 gap-y-3 border-t border-line py-8 lg:grid-cols-[260px_1fr] lg:py-9"
+              className="grid gap-x-12 gap-y-2 border-t border-line py-6 lg:gap-y-3 lg:grid-cols-[260px_1fr] lg:py-9"
             >
               <dt className="text-soft lg:pt-2">{group.title}</dt>
               <dd>
-                <ul className="flex flex-wrap gap-x-7 gap-y-1.5 text-[1.45rem] leading-normal tracking-[-0.015em] lg:gap-x-9 lg:text-[1.9rem]">
+                <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[1.25rem] leading-normal tracking-[-0.015em] lg:gap-x-9 lg:gap-y-1.5 lg:text-[1.9rem]">
                   {group.tools.map((tool) => {
                     const match =
                       filter === "all" || tool.used.includes(filter);

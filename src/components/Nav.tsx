@@ -2,16 +2,47 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { FiMoon, FiSun } from "react-icons/fi";
+import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { FiMail, FiMoon, FiSun } from "react-icons/fi";
 import Mark from "@/components/Mark";
 import { navItems, profile } from "@/data";
 import { setTheme, useTheme } from "@/lib/theme";
 
 const allItems = [...navItems, { name: "Contact", href: "#contact" }];
+const contacts = [
+  { name: "Email", href: `mailto:${profile.email}`, Icon: FiMail },
+  { name: "LinkedIn", href: profile.linkedin, Icon: FaLinkedin },
+  { name: "GitHub", href: profile.github, Icon: FaGithub },
+];
+
+/** On phones the bar steps aside while the page scrolls down. */
+function useScrolling() {
+  const [state, setState] = useState({ atTop: true, down: false });
+
+  useEffect(() => {
+    let last = window.scrollY;
+    function read() {
+      const y = window.scrollY;
+      const atTop = y < 12;
+      if (!atTop && Math.abs(y - last) < 6) return;
+      const down = !atTop && y > last;
+      last = y;
+      setState((now) =>
+        now.atTop === atTop && now.down === down ? now : { atTop, down },
+      );
+    }
+    read();
+    window.addEventListener("scroll", read, { passive: true });
+    return () => window.removeEventListener("scroll", read);
+  }, []);
+
+  return state;
+}
 
 export default function Nav() {
   const [active, setActive] = useState("#top");
   const [open, setOpen] = useState(false);
+  const { atTop, down } = useScrolling();
   const theme = useTheme();
   const otherTheme = theme === "dark" ? "light" : "dark";
   // Over the dark stage the bar goes clear and white. In the work section that
@@ -20,8 +51,10 @@ export default function Nav() {
     open || !["#top", "#work", "#contact"].includes(active)
       ? "bg-ground text-text"
       : active === "#work"
-        ? "bg-ground text-text pinned:nav-clear pinned:bg-transparent pinned:text-white pocket:nav-clear pocket:bg-transparent pocket:text-white"
-        : "nav-clear text-white";
+        ? "bg-edge text-white lg:bg-ground lg:text-text pinned:nav-clear pinned:bg-transparent pinned:text-white"
+        : atTop
+          ? "nav-clear text-white"
+          : "bg-edge text-white lg:nav-clear lg:bg-transparent";
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -43,13 +76,22 @@ export default function Nav() {
     const close = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
+    const page = document.documentElement;
+    page.style.overflow = "hidden";
     window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    return () => {
+      page.style.overflow = "";
+      window.removeEventListener("keydown", close);
+    };
   }, [open]);
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 text-base font-medium transition-colors duration-300 ${bar}`}
+      className={`fixed inset-x-0 top-0 z-50 text-base font-medium transition-[background-color,color,translate] duration-300 ${bar} ${
+        down && !open
+          ? "max-lg:-translate-y-full max-lg:has-focus-visible:translate-y-0"
+          : ""
+      }`}
     >
       <nav aria-label="Main" className="gutter">
         <div className="flex h-[68px] items-center justify-between">
@@ -109,26 +151,44 @@ export default function Nav() {
         </div>
         <AnimatePresence>
           {open && (
-            <motion.ul
+            <motion.div
               id="mobile-menu"
               initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
+              animate={{ height: "calc(100svh - 68px)", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden lg:hidden"
             >
-              {allItems.map((item) => (
-                <li key={item.href} className="last:pb-6">
-                  <a
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className="display flex h-14 items-center text-3xl"
-                  >
-                    {item.name}
-                  </a>
-                </li>
-              ))}
-            </motion.ul>
+              <div className="flex h-[calc(100svh-68px)] flex-col justify-between overflow-y-auto pt-3 pb-7">
+                <ul>
+                  {allItems.map((item) => (
+                    <li key={item.href}>
+                      <a
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        className="display flex min-h-13 items-center text-[2.1rem]"
+                      >
+                        {item.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-6 grid grid-cols-3 gap-2.5">
+                  {contacts.map(({ name, href, Icon }) => (
+                    <a
+                      key={name}
+                      href={href}
+                      target={name === "Email" ? undefined : "_blank"}
+                      rel="noreferrer"
+                      className="flex h-18 flex-col items-center justify-center gap-1.5 rounded-xl bg-field text-[15px]"
+                    >
+                      <Icon aria-hidden="true" className="text-xl" />
+                      {name}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
           )}
         </AnimatePresence>
       </nav>
